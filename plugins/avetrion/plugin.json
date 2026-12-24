@@ -1,0 +1,40 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "avetrion",
+  "version": "1.0.0",
+  "description": "Build, simulate, tune and verify engineering models with Avetrion's cloud simulator.",
+  "author": {
+    "name": "Avetrion",
+    "url": "https://avetrion.com"
+  },
+  "homepage": "https://avetrion.com",
+  "repository": "https://github.com/avetrion/avetrion-chatgpt",
+  "license": "MIT",
+  "keywords": [
+    "engineering", "simulation", "control-systems", "robotics",
+    "modelica", "fmi", "pid", "monte-carlo"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Avetrion Engineering Simulator",
+        "shortDescription": "Build and test dynamic models",
+        "longDescription": "Model a physical system with a block diagram, run it in Avetrion and check the response against your requirements. Compare runs, tune a PID controller, diagnose solver failures or estimate how often a design meets its targets with Monte Carlo trials. Guests can explore built-in examples. Sign in to save models in your Avetrion workspace. Runs are subject to your account limits.",
+        "developerName": "Avetrion",
+        "category": "Developer Tools",
+        "capabilities": ["Build models", "Run simulations", "Analyze results", "Tune controllers", "Run Monte Carlo studies"],
+        "websiteURL": "https://avetrion.com",
+        "supportURL": "https://avetrion.com/contact",
+        "privacyPolicyURL": "https://avetrion.com/privacy",
+        "termsOfServiceURL": "https://avetrion.com/terms",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png",
+        "defaultPrompt": [
+          "Find a mass-spring-damper example and explain how its blocks are connected.",
+          "Run a PID example and report overshoot, rise time and 2% settling time.",
+          "Compare two damping values on the same model without saving any changes."
+        ]
+      }
+    }
+  }
+}

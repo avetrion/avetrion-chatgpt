@@ -1,0 +1,20 @@
+{
+  "name": "avetrion",
+  "interface": {
+    "displayName": "Avetrion"
+  },
+  "plugins": [
+    {
+      "name": "avetrion",
+      "source": {
+        "source": "local",
+        "path": "./plugins/avetrion"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}
