@@ -37,6 +37,8 @@ Use the same `fixedParameters`, `settings`, `includeBaseline` and seed for previ
 and launch. Reuse the returned seed if the preview generated it. Read
 `totalPlannedRuns` before launching. A sweep adds one run for a requested baseline
 when all parameters have nominal values. Other methods include it within `numRuns`.
+The preview takes no `calibration` or `robust`. For a method that searches, it shows only
+the first points.
 
 ## Choosing a method
 
@@ -53,6 +55,25 @@ when all parameters have nominal values. Other methods include it within `numRun
 | Fit model parameters to measured test CSV | `calibration` | `calibration` (`csvData`, `timeColumn`, `sessionColumn`, `mappings`, `holdoutSessions`, `holdoutTargetRmse`) |
 | Worst-case / percentile robustness under plant spread | `robustOptimization` | 1+ objective, `robust` (`relSpread`, `trainScenarios`, `validationScenarios`, `aggregation`, `maxViolationRate`) |
 
+## Names and numbers that trip
+
+- **Two sets of metric names.** `objectives` and `constraints` use `overshootPct`,
+  `integralAbs` and `integralSq`. The `design_exploration_*` analysis tools and the
+  single-run tools call the same measures `overshootPercent`, `iae` and `ise`, and also
+  know `valueAt`, `initial` and others. Each refuses the other's names. Only
+  `check_requirements` and saved requirements take both `overshootPct` and
+  `overshootPercent`.
+- **Ids.** `predict_surrogate`, `predict_surrogate_grid` and `disturbanceParamIds` take
+  parameter ids, `block:<block id>:<param>` or `setting:<key>`; objectives are `obj_1`,
+  `obj_2` in the order given. The study's manifest lists them.
+- **Bounds.** `min` and `max` are needed for every parameter, except in `monteCarlo` with
+  a `distribution`.
+- **Budget.** `numRuns` is 16 if not given. `parameterSweep` ignores it and runs the whole
+  grid: 4 parameters at 5 levels are 625 runs. For `robustOptimization`, `numRuns` and
+  `totalPlannedRuns` count candidates, and each runs once per training scenario. Runs
+  count against the account's allowance: tell the user the size of a large study before
+  starting it.
+
 ## Running and monitoring a study
 
 1. Launch with `start_design_exploration`. Pass `fixedParameters` or `settings` to hold
@@ -64,7 +85,8 @@ when all parameters have nominal values. Other methods include it within `numRun
    early with `cancel_design_exploration`.
 3. If an adaptive study was cancelled or you want more evaluations, call
    `resume_design_exploration` (optionally with `additionalRuns`) to continue cleanly
-   from its saved checkpoint.
+   from its saved checkpoint. `parameterSweep`, `doe`, `monteCarlo` and `morrisScreening`
+   cannot be resumed; a `calibration` starts over and spends its whole budget again.
 
 ## Inspecting results, candidates, and surrogates
 
@@ -90,7 +112,7 @@ when all parameters have nominal values. Other methods include it within `numRun
   zoomed follow-up optimization or response-surface study (keeping top influential
   parameters and locking minor ones at the best candidate's values; supports `dryRun`).
 - `list_design_explorations` lists previous studies; `delete_design_exploration`
-  permanently removes one.
+  removes one for good, so use it only when the user asks.
 
 ## Ensemble, DoE, Pareto & constraint analysis (any study method)
 
@@ -110,20 +132,35 @@ when all parameters have nominal values. Other methods include it within `numRun
 ## Verification, approval, applying, and enterprise governance
 
 - `verify_design_exploration` replays the recommended finalist (or any `runIndex`)
-  without cache against the unmodified diagram and reports objective/constraint diffs
-  and baseline-to-candidate parameter deltas.
-- `approve_design_exploration` cryptographically binds a governance approval to the
-  verified study's `studyInputHash` and `resultHash`.
+  without cache, on the diagram as the study ran it (not later edits), and reports
+  objective/constraint diffs and baseline-to-candidate parameter deltas.
+- `approve_design_exploration` binds a governance approval to the verified study's
+  `studyInputHash` and `resultHash`. Do it only when the user asks. A study of an
+  organization is approved by another member than the one who ran it.
   Approve only the `candidateRunIndex` of a passed replay. A failed replay blocks
   automatic application and applying that failed run. Verify again before retrying.
 - `get_design_exploration_manifest` returns the machine-readable CI/governance audit
   manifest (`ciPassed`, hashes, attempt ledger).
-- `get_design_exploration_report` downloads the self-contained HTML engineering report.
+- `get_design_exploration_report` returns the whole HTML engineering report as text; it is
+  long, so ask for it only when the user wants the report.
 - Studies never auto-modify the saved diagram. When the user asks to apply a candidate,
   call `apply_design_exploration_candidate` (or `set_block_parameters` for manual edits).
-- For enterprise teams: manage organizations, RBAC roles, segregated CI service accounts,
+- For enterprise teams, and only when the user asks: manage organizations, RBAC roles, segregated CI service accounts,
   daily budgets, and retention purges with `list_optimization_orgs`,
   `create_optimization_org`, `set_optimization_org_member_role`,
   `list_optimization_service_accounts`, `create_optimization_service_account`,
   `revoke_optimization_service_account`, `get_optimization_org_budget`, and
-  `purge_optimization_org_retention`.
+  `purge_optimization_org_retention`. The purge deletes studies for good. The token of a
+  new service account is shown once: give it to the user and store it nowhere else.
+
+## Applying a design
+
+`apply_design_exploration_candidate` writes only the parameters that the study varied.
+Values the study held fixed (`fixedParameters`, `settings`, or the parameters that
+`create_followup_design_exploration` locked) are not saved with them, and without them the
+diagram is not the design that was judged. So:
+
+1. `create_simulation_snapshot`.
+2. `apply_design_exploration_candidate`, then `set_block_parameters` (and
+   `set_simulation_settings`) for the values that were held fixed.
+3. `run_simulation` and `check_requirements`, and compare with the candidate's results.

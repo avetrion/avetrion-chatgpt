@@ -42,6 +42,11 @@ Gaussian Process (GP) surrogates for instantaneous response-surface exploration.
 | Any `k`, global GP surrogate & Sobol indices | `method: "doe"`, `doeStrategy: "sobol"` | Use powers of 2 (`16, 32, 64, 128`) for balanced low-discrepancy space filling across projections. |
 | Any `k`, stratified space filling | `method: "doe"`, `doeStrategy: "lhs"` | `~10 * k` runs; stratified 1D marginal coverage for arbitrary run budgets. |
 
+**Set `numRuns` to the design's run count** (`plan_design_exploration` gives it). It is 16
+if not given: a larger classical design is then cut down to a selection of its points, a
+smaller one is filled up with space-filling points, and a full factorial that does not fit
+is refused.
+
 ## 3. Analyzing DoE results: main effects, interactions, and curvature
 
 Do not stop at linear Pearson correlation — physical and control systems routinely have
@@ -49,8 +54,8 @@ interior sweet spots (curvature) and gain/plant couplings (interactions):
 
 1. **Global sensitivity & Sobol variance shares**:
    - `get_design_exploration` reports per-objective sensitivity including GP-based Sobol
-     first-order `sobolFirst` ($S_1$) and total-order `sobolTotal` ($S_T$) indices. When
-     $S_T - S_1$ is large (e.g. $> 0.15$), that parameter strongly interacts with others!
+     first-order `sobolFirst` (S1) and total-order `sobolTotal` (ST) indices. When
+     ST − S1 is large (above about 0.15), that parameter strongly interacts with others.
    - `design_exploration_sensitivity` ranks inputs against *any* post-hoc signal and
      measure (`overshootPercent`, `settlingTime`, `itae`, `rms`, `peakAbs`), even signals
      not declared as study objectives.
@@ -103,3 +108,6 @@ optimization:
    `sourceStudyId`, `topParameters: 4`, and `zoomFraction: 0.35` (pass `dryRun: true`
    first to review which low-impact parameters are locked and how the active bounds are
    narrowed around the elite feasible region, then `dryRun: false` to launch).
+
+The locked parameters keep the source study's best values only inside the follow-up study.
+When its result is applied, set them too (`design-exploration` guide, "Applying a design").

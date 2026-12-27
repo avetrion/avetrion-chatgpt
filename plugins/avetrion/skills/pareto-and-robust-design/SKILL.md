@@ -95,6 +95,8 @@ production when tolerances shift by `±10%`.
    - The engine evaluates each candidate across seeded training scenarios and tests the
      locked finalist on independent `validationScenarios` (reporting holdout pass/fail in
      `robust` inside `get_design_exploration`).
+   - Cost: `numRuns` counts candidates, and each runs once per training scenario. The
+     example is 48 × 4 = 192 simulations, plus the validation.
 2. For full probability distributions (normal, log-normal, triangular, discrete faults),
    follow up with a 100–200 run `method: "monteCarlo"` validation study and compare
    before vs. after robustness using `design_exploration_yield` and
@@ -103,10 +105,10 @@ production when tolerances shift by `±10%`.
 ## 5. Verification, governance sign-off, and applying the finalist
 
 1. **Replay verification**: call `verify_design_exploration` (if `verifyFinalist: true`
-   was not already set) to replay the finalist uncached against the unmodified diagram and
-   check `passed` against the configured tolerances. Stop on failure. Approve only
-   the same `candidateRunIndex` that passed replay.
-2. **Governance & audit artifacts** (when required by team or CI workflows): call
+   was not already set) to replay the finalist uncached and check `passed` against the
+   configured tolerances. It replays the diagram as the study ran it, not later edits. Stop
+   on failure. Approve only the same `candidateRunIndex` that passed replay.
+2. **Governance & audit artifacts** (only when the user asks for a sign-off): call
    `approve_design_exploration` to bind sign-off to `studyInputHash` and `resultHash`,
    and retrieve `get_design_exploration_manifest` or `get_design_exploration_report`.
 3. **Checkpoint & apply**: studies never mutate the saved simulation automatically. When

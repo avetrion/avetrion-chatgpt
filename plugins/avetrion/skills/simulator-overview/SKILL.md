@@ -63,8 +63,8 @@ or `list_design_exploration_candidates`.
 ## The usual order of work
 
 1. Check the account and limits with `get_server_status`.
-2. Find a starting point. `list_simulations` with `scope: "examples"` lists ready-made
-   models; one close to the task, copied with `duplicate_simulation`, beats starting from
+2. Find a starting point. `list_simulations` with `scope: "examples"` lists more than
+   170 ready-made models; one close to the task, copied with `duplicate_simulation`, beats starting from
    nothing. Otherwise build with `create_simulation`.
 3. Read before changing: `get_simulation` shows blocks, parameters and wiring.
 4. Change with the editing tools; every change is checked and reports problems.

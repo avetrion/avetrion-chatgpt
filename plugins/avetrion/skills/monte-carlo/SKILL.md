@@ -99,7 +99,9 @@ Pass the returned study `id` as `studyId`. Use `runIndex` for individual candida
 For scalar statistics, choose one number per run: a `metric` of a `signal` (default `final`),
 optionally within `tStart`/`tEnd` and optionally restricted to `feasibleOnly: true`.
 Choose the measure the requirement is about: `overshootPercent`, `settlingTime`, `max`,
-`peakAbs`, `rms`, `valueAt` + `atTime`.
+`peakAbs`, `rms`, `valueAt` + `atTime`. (Constraints given to `start_design_exploration`
+use other names for some of these, such as `overshootPct`: see the `design-exploration`
+guide.)
 
 | Question | Tool |
 |---|---|

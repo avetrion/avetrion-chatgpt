@@ -1,6 +1,6 @@
 ---
 name: analyze-results
-description: How to analyse the result of one Avetrion simulation run with the MCP tools - statistics, step-response measures, frequency content, level crossings, peaks, requirement checks, Bode plots, and exporting data. Use when asked what a simulation shows, whether it meets a specification, or to characterise a signal's behaviour.
+description: How to analyse the result of one Avetrion simulation run with the MCP tools - statistics, step-response measures, frequency content, level crossings, peaks, requirement checks, and Bode plots. Use when asked what a simulation shows, whether it meets a specification, or to characterise a signal's behaviour.
 ---
 
 # Analysing a run
@@ -101,8 +101,9 @@ every active saved requirement automatically.
 
 ## Reading samples
 
-`get_signal_samples` returns a reduced set of points that keeps every peak
-(`sampling: "shape"`, the default), evenly spaced points (`"even"`), or values at given
+`get_signal_samples` returns a reduced set of points that keeps the lows and highs of each
+stretch (`sampling: "shape"`, the default; a narrow peak can still be missing, so take
+extremes from `signal_statistics`), evenly spaced points (`"even"`), or values at given
 `times`. Ask for a span and a few dozen points; that is enough to describe a waveform.
 Do not pull thousands of points to compute something a tool already computes.
 
