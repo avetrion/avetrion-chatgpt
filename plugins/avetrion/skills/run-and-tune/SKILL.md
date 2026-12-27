@@ -5,6 +5,12 @@ description: How to run an Avetrion simulation, choose solver settings, try para
 
 # Running and tuning
 
+Check the connected tool list and input schemas before using study tools. If
+`design_exploration_statistics` is missing, use `get_guide` with topic
+`monte-carlo` or `design-exploration` for that server's workflow. If a feature
+is unavailable, explain the limitation. Stop at preview when only a preview
+was requested. Runs consume quota. Save changes or approve a design only on request.
+
 ## Run
 
 `run_simulation { simulationId }` runs the saved simulation and returns a summary: the
@@ -17,8 +23,10 @@ from its log. That is a result, not a tool failure: read it, fix the cause, run 
 (`debug-simulation` guide).
 
 Runs of an account's saved simulations are recorded in the simulation's history
-(`list_runs`), also those made in the web application. Each run counts against the
-account's daily allowance, so do not run the same thing twice.
+(`list_runs`), also those made in the web application. Use `annotate_run` to label,
+pin, or attach engineering notes to baseline and milestone runs so they remain easy to
+find. Each run counts against the account's daily allowance, so do not run the same
+thing twice.
 
 ## Try values without saving
 
@@ -36,10 +44,10 @@ account's daily allowance, so do not run the same thing twice.
 ```
 
 `block` is a block's id or its label (if unique); `param` is the parameter's key
-(`get_block_parameters` lists them with current values). The saved model stays
-unchanged. This also works for built-in examples and view-only simulations.
+(`get_block_parameters` lists them with current values). Nothing is saved, so this is
+also how to vary a built-in example or a view-only simulation.
 
-When the user asks to save a value, apply it with `set_block_parameters` (or
+When a value is settled, make it permanent with `set_block_parameters` (or
 `set_simulation_settings`), and say so to the user.
 
 ## Sweep a parameter
@@ -68,14 +76,20 @@ timeOfMax, timeOfMin, overshootPercent, riseTime, settlingTime, valueAt (with `a
 ## Tuning towards a goal
 
 1. State the goal as requirements on measures, e.g. overshoot at most 10 %, settling
-   time at most 2 s, final value within 2 % of 1.
-2. Run the baseline and `check_requirements` on it. Know where you start.
+   time at most 2 s, final value within 2 % of 1. Save persistent specifications on the
+   diagram with `set_simulation_requirements` so `check_requirements` evaluates them
+   automatically on every run without repeating the list.
+2. Run the baseline, pin it with `annotate_run`, and run `check_requirements` on it.
+   Know where you start.
 3. Sweep the most influential parameter coarsely (a decade either side), pick the best
-   region from the table, sweep it finely.
+   region from the table, sweep it finely. When tuning 2+ interacting parameters
+   together, prefer `plan_design_exploration` and `start_design_exploration` (with
+   `controllerTuning`, `bayesianOptimization`, or `multiObjectiveOptimization`).
 4. Tune one parameter at a time unless they interact strongly; re-check earlier ones
    after changing later ones.
-5. Confirm the chosen values with one `run_simulation` and `check_requirements`.
-   Save them with `set_block_parameters` only if the user requested a saved change.
+5. Take a checkpoint (`create_simulation_snapshot`), save the chosen values with
+   `set_block_parameters` (or `set_simulation_variables`), and confirm with one
+   `run_simulation` and `check_requirements`.
 6. Report: the values, the measures before and after (`compare_runs` or
    `tabulate_runs`), and any requirement still not met.
 
@@ -99,5 +113,5 @@ For robustness to parameter uncertainty, use a Monte Carlo study, not a sweep.
 ## Quick experiments
 
 `run_unsaved_simulation` builds a diagram from blocks and wires and runs it once without
-saving, under a `local#n` handle that lasts while the server process does. Use it to
+saving, under a `local#n` handle in a temporary cache (last 3 hosted runs). Use it to
 check an idea or a block's behaviour; build the real model with `create_simulation`.

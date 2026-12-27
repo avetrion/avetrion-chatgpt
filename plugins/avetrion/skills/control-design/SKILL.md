@@ -5,6 +5,12 @@ description: How to design and tune a feedback controller (PID and similar) in a
 
 # Designing and tuning a controller
 
+Check the connected tool list and input schemas before using study tools. If
+`design_exploration_statistics` is missing, use `get_guide` with topic
+`monte-carlo` or `design-exploration` for that server's workflow. If a feature
+is unavailable, explain the limitation. Stop at preview when only a preview
+was requested. Runs consume quota. Save changes or approve a design only on request.
+
 ## 1. The loop
 
 Reference → `sum` (`signs: "+-"`) → controller (`pid`) → plant → output, with the output
@@ -21,8 +27,11 @@ derivative filter `n`, output `limits`). The `build-simulation` guide has the lo
 ## 2. Requirements first
 
 Agree what "good" means, as measures: overshoot (%), settling time (s, with the band),
-steady-state error, peak control effort. Write them as a `check_requirements` list once
-and reuse it after every change.
+steady-state error, peak control effort. Save them persistently on the diagram with
+`set_simulation_requirements` so both the web application's Requirements tab and
+`check_requirements` (with `requirements` omitted) evaluate them automatically after
+every tuning step. Check feedback loop causality upfront with
+`analyze_simulation_topology`.
 
 ## 3. Know the plant
 
@@ -77,9 +86,16 @@ To sweep one parameter with others held at trial values, pass them in `parameter
 
 ## 6. Check what the step response hides
 
-- **Control effort**: `measure_signals` with `peakAbs` on the controller output. A real
-  actuator saturates; if the peak exceeds its limit, set the `pid` block's `limits` (or
-  add a `saturation`) and re-tune, since saturation with integral action causes wind-up.
+- **Control effort and actuator slew**: `measure_signals` with `peakAbs` on the
+  controller output, and `analyze_signal_calculus` on the controller output or plant
+  state to verify peak actuator slew rate (`dv/dt`). A real actuator saturates and has
+  finite rate limits; if peaks exceed hardware capability, set the `pid` block's `limits`
+  (or add `saturation` / `rate_limiter`) and re-tune, since saturation with integral
+  action causes wind-up.
+- **Transport delay and phase lag**: `cross_correlate_signals` between reference/control
+  effort and output measures apparent dead time directly.
+- **Limit cycles**: `windowed_signal_statistics` distinguishes true settling (`settled`)
+  from deadband/quantization limit cycles (`sustained_oscillation`).
 - **Disturbance rejection**: add a `step` disturbance at the plant input at a later time
   and measure the recovery with `analyze_step_response` over `tStart`/`tEnd` around it.
 - **Stability margins**: a `bode_plot` block across the open loop (from the error to the
@@ -90,15 +106,28 @@ To sweep one parameter with others held at trial values, pass them in `parameter
 ## 7. Robustness
 
 A tuning that only works at nominal values is not finished. Vary the plant's uncertain
-parameters in a Monte Carlo batch (`monte-carlo` guide) and use `monte_carlo_yield` with
-the same requirements: the share of trials that meet them is the robustness of the
-design. `monte_carlo_extremes` on `overshootPercent` shows the worst plants; if they are
-unacceptable, detune (lower `kp`) and compare the two batches.
+parameters in a Design Exploration Monte Carlo study (`start_design_exploration` with
+`method: "monteCarlo"`, see `monte-carlo` guide) and use `design_exploration_yield` with
+the same requirements: the share of runs that meet them is the robustness of the design.
+`design_exploration_extremes` on `overshootPercent` shows the worst plants; if they are
+unacceptable, detune (or run `start_design_exploration` with `method: "robustOptimization"`)
+and compare the two studies with `compare_design_explorations`.
 
-## 8. Finish
+## 8. Automated multi-gain & Pareto tuning
 
-Use temporary overrides to verify the chosen values with `check_requirements`.
-If the user asked to save the tuning, apply it with `set_block_parameters` and
-verify the saved model. Report the controller values, each requirement with its measured value, the peak
-control effort, the margins if measured, the robustness result if studied, and anything
-not met.
+When tuning 2 to 6 controller parameters simultaneously (`kp`, `ki`, `kd`, filter `n`,
+feedforward gain, lead-lag poles), use `plan_design_exploration` (`goal: "controller_tuning"`
+or `goal: "multi_objective"`) and `start_design_exploration`:
+- `method: "controllerTuning"` or `"bayesianOptimization"` for single-objective (`itae`)
+  with hard overshoot/effort constraints;
+- `method: "multiObjectiveOptimization"` + `design_exploration_pareto_tradeoffs` to see
+  the exact frontier between fast settling and low control effort / overshoot (see the
+  `pareto-and-robust-design` guide).
+
+## 9. Finish
+
+Take a checkpoint (`create_simulation_snapshot`), save the chosen values with
+`set_block_parameters` (or `apply_design_exploration_candidate`), run once more, pin the
+final run with `annotate_run`, verify with `check_requirements`, and report: the
+controller values, each requirement with its measured value, the peak control effort,
+the margins if measured, the robustness result if studied, and anything not met.

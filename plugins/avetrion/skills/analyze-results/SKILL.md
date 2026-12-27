@@ -1,6 +1,6 @@
 ---
 name: analyze-results
-description: How to analyse the result of one Avetrion simulation run with the MCP tools - statistics, step-response measures, frequency content, level crossings, peaks, requirement checks, and Bode plots. Use when asked what a simulation shows, whether it meets a specification, or to characterise a signal's behaviour.
+description: How to analyse the result of one Avetrion simulation run with the MCP tools - statistics, step-response measures, frequency content, level crossings, peaks, requirement checks, Bode plots, and exporting data. Use when asked what a simulation shows, whether it meets a specification, or to characterise a signal's behaviour.
 ---
 
 # Analysing a run
@@ -22,15 +22,19 @@ of 1e300, no `nonFiniteSamples`).
 | Question | Tool |
 |---|---|
 | How large, what average, where are the extremes? | `signal_statistics` |
+| Is it settling, drifting, or stuck in a limit cycle across time windows? | `windowed_signal_statistics` |
 | How well does it follow a step? Overshoot, rise and settling time, steady-state error | `analyze_step_response` |
+| How fast is it slewing (`dv/dt`), or what is its cumulative integral over time? | `analyze_signal_calculus` |
 | Does it oscillate, and at what frequency? | `analyze_spectrum`, `find_peaks` |
 | When does it reach a level? How long above it? What period? | `find_crossings` |
 | How quickly does an oscillation die out? | `find_peaks` (decay ratio, damping estimate) |
+| What is the transport delay, phase lag, or empirical gain between two signals? | `cross_correlate_signals` |
 | Several measures of several signals in one table | `measure_signals` |
-| Does it meet the specification? | `check_requirements` |
+| Does it meet the specification (inline or saved on the simulation)? | `check_requirements` |
 | What does the waveform look like? | `get_signal_samples` |
 | Gain and phase against frequency, margins | `get_analysis_plot` (needs a `bode_plot` block) |
-| One signal against another | `get_xy_plot` (needs an `xy_graph` block), `compare_signals` |
+| One signal against another | `get_xy_plot` (needs an `xy_graph` block), `compare_signals`, `cross_correlate_signals` |
+| Data for a spreadsheet or notebook | `get_signal_samples` (bounded sample data) |
 
 Most tools take `tStart` and `tEnd` to look at part of the run: the transient only, or
 the steady state only.
@@ -77,7 +81,23 @@ Turn a specification into measures and let `check_requirements` judge:
 ```
 
 A measure that does not exist (a response that never settles has no settling time)
-fails its requirement, which is the right verdict.
+fails its requirement, which is the right verdict. When requirements have been saved on
+the diagram via `set_simulation_requirements` (or the web application's Requirements
+tab), calling `check_requirements { "run": "…#12" }` with `requirements` omitted checks
+every active saved requirement automatically.
+
+## Derivatives, integrals, lags, and steady-state regimes
+
+- **Slew rate and cumulative integral (`analyze_signal_calculus`)**: computes `dv/dt`
+  (peak rising and falling rates, RMS rate, total variation, with optional
+  `smoothingSamples` for noisy waveforms) and the running integral `∫ v(τ) dτ` without
+  needing to rewire differentiator or integrator blocks.
+- **Delay and empirical gain (`cross_correlate_signals`)**: correlates `signalA` against
+  `signalB` across time lags to measure dead time (`dominantLagS`) and fit
+  `B(t) ≈ gain * A(t - lag) + offset`.
+- **Steady state vs. limit cycle (`windowed_signal_statistics`)**: splits the run into
+  equal time segments and classifies late-window behavior (`settled`,
+  `damped_transient`, `sustained_oscillation`, `growing_oscillation`, or `drifting`).
 
 ## Reading samples
 

@@ -95,13 +95,26 @@ have plausible ranges?
 
 - Built-in examples and simulations shared for viewing cannot be changed: copy with
   `duplicate_simulation` and change the copy.
+- Before heavy edits on an existing model, save a checkpoint with
+  `create_simulation_snapshot` (and inspect changes afterwards with `diff_simulations`
+  or roll back with `restore_simulation_snapshot`).
+- To duplicate an existing channel or sub-chain with its internal wires intact, use
+  `clone_simulation_blocks`.
+- When several blocks share physical constants (`m`, `wn`, `zeta`, `Ts`), store them as
+  named variables via `set_simulation_variables` and audit references with
+  `list_simulation_variables` (see the `simulation-architecture` guide).
+- To persist pass/fail specifications directly on the simulation, use
+  `set_simulation_requirements` (`get_simulation_requirements` reads them back).
 - `auto_layout` tidies the canvas after many edits.
 
 ## 6. Things that go wrong
 
 - **Algebraic loop**: a feedback path in which every block passes its input straight to
-  its output (gains, sums). Put a block with memory in the loop: the plant's dynamics, an
-  `integrator`, a `unit_delay` or `transport_delay`.
+  its output (gains, sums, or a PID with proportional/derivative feedthrough into a
+  stateless block). Call `analyze_simulation_topology` to detect and classify all
+  feedback cycles before running, and put a block with memory in the loop: the plant's
+  dynamics, an `integrator`, a strictly proper `transfer_fn`, a `unit_delay` or
+  `transport_delay`.
 - **A signal is missing from the result**: it has no Scope.
 - **The run blows up or is ragged**: the step is too large for the fastest dynamics, or
   the model is stiff. See the `run-and-tune` and `debug-simulation` guides.
@@ -113,7 +126,7 @@ have plausible ranges?
 - **Modelica**: `search_modelica_library` and `get_modelica_model` give ready models;
   put the code in the `code` parameter of a `modelica` block. `inspect_modelica` checks
   code and tells the block's ports.
-- **FMUs**: `register_fmu` registers one that is already in the account's storage; use it
-  in an `fmi2` or `fmi3` block through its `fmu` parameter.
-- **Data files**: a file block (`csv_file` and the like) takes a `fileRef` in its file
-  parameter; the file must already be in the account's storage.
+- **FMUs**: `register_fmu` registers an uploaded `fileRef`. Use the returned id in an `fmi2` or `fmi3` block through its
+  `fmu` parameter.
+- **Data files**: Use an existing Avetrion `fileRef` for the file parameter of a
+  block such as `csv_file`.
