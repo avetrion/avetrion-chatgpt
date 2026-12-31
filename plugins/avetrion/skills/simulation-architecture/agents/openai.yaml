@@ -1,0 +1,11 @@
+interface:
+  display_name: "Avetrion model architecture"
+  short_description: "Check topology, variables and saved requirements"
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "avetrion"
+      description: "Avetrion Engineering Simulator"
+      transport: "streamable_http"
+      url: "https://avetrion.com/api/mcp"

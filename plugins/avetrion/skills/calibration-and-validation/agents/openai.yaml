@@ -1,0 +1,11 @@
+interface:
+  display_name: "Calibrate and validate in Avetrion"
+  short_description: "Fit measurements and check held-out sessions"
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "avetrion"
+      description: "Avetrion Engineering Simulator"
+      transport: "streamable_http"
+      url: "https://avetrion.com/api/mcp"

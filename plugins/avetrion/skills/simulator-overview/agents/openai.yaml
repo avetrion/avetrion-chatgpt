@@ -1,0 +1,11 @@
+interface:
+  display_name: "Get started with Avetrion"
+  short_description: "Check access and choose a simulation workflow"
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "avetrion"
+      description: "Avetrion Engineering Simulator"
+      transport: "streamable_http"
+      url: "https://avetrion.com/api/mcp"

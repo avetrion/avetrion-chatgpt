@@ -1,0 +1,11 @@
+interface:
+  display_name: "Run and tune in Avetrion"
+  short_description: "Try temporary overrides and sweep one parameter"
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "avetrion"
+      description: "Avetrion Engineering Simulator"
+      transport: "streamable_http"
+      url: "https://avetrion.com/api/mcp"

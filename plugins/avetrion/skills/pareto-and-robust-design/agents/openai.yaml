@@ -1,0 +1,11 @@
+interface:
+  display_name: "Pareto and robust design in Avetrion"
+  short_description: "Evaluate trade-offs, constraints and robust designs"
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "avetrion"
+      description: "Avetrion Engineering Simulator"
+      transport: "streamable_http"
+      url: "https://avetrion.com/api/mcp"

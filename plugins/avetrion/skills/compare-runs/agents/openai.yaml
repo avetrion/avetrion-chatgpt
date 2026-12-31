@@ -1,0 +1,11 @@
+interface:
+  display_name: "Compare Avetrion runs"
+  short_description: "Compare signals and identify changed inputs"
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "avetrion"
+      description: "Avetrion Engineering Simulator"
+      transport: "streamable_http"
+      url: "https://avetrion.com/api/mcp"

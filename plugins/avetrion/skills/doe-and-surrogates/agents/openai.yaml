@@ -1,0 +1,11 @@
+interface:
+  display_name: "Avetrion experiments and surrogates"
+  short_description: "Screen inputs and assess surrogate predictions"
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "avetrion"
+      description: "Avetrion Engineering Simulator"
+      transport: "streamable_http"
+      url: "https://avetrion.com/api/mcp"

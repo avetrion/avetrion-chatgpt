@@ -1,0 +1,11 @@
+interface:
+  display_name: "Avetrion controller design"
+  short_description: "Tune feedback gains and check stability margins"
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "avetrion"
+      description: "Avetrion Engineering Simulator"
+      transport: "streamable_http"
+      url: "https://avetrion.com/api/mcp"
