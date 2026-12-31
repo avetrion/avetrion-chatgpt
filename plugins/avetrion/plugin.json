@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "avetrion",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Build, simulate, tune and verify engineering models with Avetrion's cloud simulator.",
   "author": {
     "name": "Avetrion",
@@ -86,7 +86,7 @@
         }
       },
       "publication": {
-        "release_notes": "Version 1.1.0 adds five skills for model architecture, design exploration, experiments and surrogates, robust design and calibration. The plugin uses OAuth sign-in and the unified study API. Hosted tools use Avetrion file references."
+        "release_notes": "Version 1.1.1 corrects the skills on metric names, study run counts, reduced samples and applying a study's design. Version 1.1.0 added five skills for model architecture, design exploration, experiments and surrogates, robust design and calibration. The plugin uses OAuth sign-in and the unified study API. Hosted tools use Avetrion file references."
       }
     }
   }

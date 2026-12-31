@@ -33,7 +33,7 @@ Sign in to Avetrion to use the hosted plugin. Runs can consume your allowance an
 
 ## Included skills
 
-Version 1.1.0 includes 13 skills. Check the connected server's tool list before running a study. On older versions, ask `get_guide` for the available Monte Carlo or Design Exploration workflow. The unified workflow uses `method: "monteCarlo"`, `studyId` and candidate `runIndex`. The hosted connection uses files already in Avetrion storage.
+Version 1.1.1 includes 13 skills. Check the connected server's tool list before running a study. On older versions, ask `get_guide` for the available Monte Carlo or Design Exploration workflow. The unified workflow uses `method: "monteCarlo"`, `studyId` and candidate `runIndex`. The hosted connection uses files already in Avetrion storage.
 
 | Skill | What it does |
 | --- | --- |
